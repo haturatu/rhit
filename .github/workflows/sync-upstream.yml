@@ -1,0 +1,51 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-upstream:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/Canop/rhit.git
+          git fetch upstream main
+
+      - name: Merge upstream/main
+        run: |
+          git checkout -B chore/sync-upstream
+          git merge --no-edit upstream/main
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/sync-upstream
+          base: main
+          title: "chore: sync upstream"
+          commit-message: "chore: sync upstream"
+          body: |
+            Sync `main` with the latest changes from upstream:
+            - Source: `Canop/rhit`
+            - Upstream branch: `main`
+
+            This PR is created automatically by the weekly sync workflow.
+          delete-branch: true
