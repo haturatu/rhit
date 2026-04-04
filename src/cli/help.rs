@@ -32,6 +32,8 @@ static OVERVIEW_TEMPLATE: &str = r#"
 
 `date`, `time`, `method`, `status`, `ip`, `ref`, `ua`, `path`
 
+`ua` means `user agents`
+
 Default fields: `date,status,ref,path`
 
 **Notes**
@@ -82,6 +84,7 @@ pub fn print() {
         "rhit -p blog -c",
         "",
     );
+    add_example(&mut printer, "Display user agents", "rhit -f ua", "");
     add_example(
         &mut printer,
         "Sort by bytes instead of hits",
