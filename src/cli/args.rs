@@ -17,11 +17,11 @@ use {
 )]
 pub struct Args {
     /// Print help information
-    #[arg(long)]
+    #[arg(short = 'h', long)]
     pub help: bool,
 
     /// Print the version
-    #[arg(long)]
+    #[arg(short = 'V', long)]
     pub version: bool,
 
     /// Whether to have styles and colors
@@ -36,14 +36,13 @@ pub struct Args {
     #[arg(short, long, default_value = "1")]
     pub length: usize,
 
-    /// Comma separated list of hit fields to display.
-    /// Use `-f a` to get all fields.
-    /// Use `-f +i` to add ip.
+    /// Comma separated list of displayed fields.
+    /// Use `-f a` for all fields, `-f +i` to add IP, or `-f +u` to add user agents.
     /// Available fields: `date,time,method,status,ip,ref,ua,path`.
     #[arg(short, long, default_value = "date,status,ref,path")]
     pub fields: Fields,
 
-    /// Add tables with more popular and less popular entries (ip, referers and paths)
+    /// Add trend tables with more popular and less popular entries
     #[arg(short, long)]
     pub changes: bool,
 
@@ -52,7 +51,7 @@ pub struct Args {
     #[arg(short, long)]
     pub date: Option<String>,
 
-    /// Ip address to filter by. May be negated with a `!`
+    /// IP address filter. Accepts exact values, negation, or string patterns
     #[arg(short, long)]
     pub ip: Option<String>,
 
@@ -61,12 +60,12 @@ pub struct Args {
     #[arg(short, long)]
     pub method: Option<String>,
 
-    /// Pattern for path filtering
-    /// (eg: `-p broot` or `-p '^/\d+'` or `-p 'miaou | blog'`)
+    /// Path filter
+    /// (eg: `-p blog`, `-p '^/\d+'`, or `-p 'miaou | blog'`)
     #[arg(short, long)]
     pub path: Option<String>,
 
-    /// Referrer filter
+    /// Referer filter, with the same syntax as `--path`
     #[arg(short, long)]
     pub referer: Option<String>,
 
@@ -80,7 +79,7 @@ pub struct Args {
     #[arg(short, long)]
     pub time: Option<String>,
 
-    /// Show all paths, including resources
+    /// Show all paths, including resources such as images, CSS, and scripts
     #[arg(short, long)]
     pub all: bool,
 
@@ -88,8 +87,7 @@ pub struct Args {
     #[arg(long)]
     pub no_name_check: bool,
 
-    /// Output: by default pretty summary tables but you can also
-    /// output log lines as `csv`, `json`, or `raw` (as they appear in the log files)
+    /// Output mode: pretty tables by default, or matching log lines as `csv`, `json`, or `raw`
     #[arg(short, long, default_value = "tables")]
     pub output: Output,
 
