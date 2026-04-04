@@ -14,6 +14,7 @@ Rhit can show tables on the following fields:
 * status
 * (remote) IP
 * referer
+* user agent
 * path
 
 You can specify the list of fields on which you want sorted tables.
@@ -30,6 +31,7 @@ Only the paths | `--field path` or `-f path` or `-f p`
 IP and paths | `-f path+ip` or `-f p+i`
 The default fields *and* the IP | `-f +ip` or `-f +i`
 The default fields *and* IP and status | `-f +ip+status` or `-f +i+s`
+The default fields *and* the user agents | `-f +ua` or `-f +u`
 The default fields minus dates | `-f -d`
 The default fields with IP but not dates | `-f +i-d`
 Default fields but paths moved to the end | `-f +p`
@@ -98,6 +100,14 @@ The referer is one of the default fields. If you want ot see it alone, do `rhit 
 *(yes, it's called "referer" and not "referrer" in the HTTP protocol, so I'll use this spelling everywhere in this documentation for consistency)*
 
 ![referer](img/fields-referer.png)
+
+# User Agent
+
+The user agent table isn't displayed by default.
+
+To see it use `rhit -f +ua` or only it with `rhit -f ua`.
+
+This is useful to spot browsers, feed readers, bots, mobile clients, and monitoring tools hitting your server.
 
 # Status
 

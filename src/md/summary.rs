@@ -1,8 +1,4 @@
-use {
-    super::*,
-    crate::*,
-    termimad::minimad::OwningTemplateExpander,
-};
+use {super::*, crate::*, termimad::minimad::OwningTemplateExpander};
 
 static SUMMARY_MD: &str = r#"
 ${hits} hits and ${bytes} from **${start}** to **${end}**
@@ -27,17 +23,17 @@ pub fn print_summary(base: &LogBase, printer: &Printer) {
         for filtering in &base.filterer.filterings {
             let removed = filtering.removed_count as f32;
             let percent = format!("{:.2}%", 100f32 * removed / total_hits);
-            expander.sub("filterings")
+            expander
+                .sub("filterings")
                 .set("field", filtering.filter.field_name())
                 .set("pattern", &filtering.pattern)
                 .set("removed_percent", percent);
         }
         let filtered_bytes = base.filtered_histogram.total_bytes_sent();
-        expander.sub("filtered-stats")
+        expander
+            .sub("filtered-stats")
             .set_md("hits", printer.md_hits(base.filtered_count as usize))
             .set_md("bytes", printer.md_bytes(filtered_bytes));
     }
     printer.print(expander, SUMMARY_MD);
 }
-
-
