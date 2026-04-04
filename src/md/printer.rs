@@ -5,11 +5,7 @@ use {
     itertools::*,
     minimad::{OwningTemplateExpander, TextTemplate},
     num_format::{Locale, ToFormattedString, WriteFormatted},
-    std::{
-        cmp::Reverse,
-        fmt::Display,
-        hash::Hash,
-    },
+    std::{cmp::Reverse, fmt::Display, hash::Hash},
     termimad::*,
 };
 
@@ -79,11 +75,7 @@ impl Printer {
             all_paths,
         }
     }
-    pub fn print(
-        &self,
-        expander: OwningTemplateExpander,
-        template: &str,
-    ) {
+    pub fn print(&self, expander: OwningTemplateExpander, template: &str) {
         let template = TextTemplate::from(template);
         let text = expander.expand(&template);
         let fmt_text = FmtText::from_text(&self.skin, text, Some(self.terminal_width));
@@ -121,20 +113,9 @@ impl Printer {
         G: for<'a> Fn(&'a &'b LogLine) -> T,
     {
         if let Some(trend_computer) = trend_computer {
-            self.print_groups_trends(
-                section,
-                log_lines,
-                filter,
-                grouper,
-                trend_computer,
-            );
+            self.print_groups_trends(section, log_lines, filter, grouper, trend_computer);
         } else {
-            self.print_groups_no_trends(
-                section,
-                log_lines,
-                filter,
-                grouper,
-            );
+            self.print_groups_no_trends(section, log_lines, filter, grouper);
         }
     }
 
@@ -173,23 +154,26 @@ impl Printer {
             })
             .into_iter()
             .map(|(value, lines)| {
-                let bytes: u64 = lines
-                    .iter()
-                    .map(|ll| ll.bytes_sent)
-                    .sum();
+                let bytes: u64 = lines.iter().map(|ll| ll.bytes_sent).sum();
                 let key_sum = match self.key {
-                    Key::Hits  => lines.len() as u64,
+                    Key::Hits => lines.len() as u64,
                     Key::Bytes => bytes,
                 };
-                (value, Group { lines, bytes, key_sum })
+                (
+                    value,
+                    Group {
+                        lines,
+                        bytes,
+                        key_sum,
+                    },
+                )
             })
             .sorted_unstable_by_key(|(_, g)| Reverse(g.key_sum))
             .take(section.view.limit())
             .enumerate()
             .for_each(|(idx, (value, g))| {
                 let sub = expander.sub("groups");
-                sub
-                    .set("idx", idx+1)
+                sub.set("idx", idx + 1)
                     .set("group-value", value)
                     .set_md("hits", self.md_hits(g.lines.len()))
                     .set("percent", to_percent(g.lines.len(), log_lines.len()))
@@ -235,12 +219,7 @@ impl Printer {
             .iter()
             .sorted_unstable_by_key(|g| Reverse(g.key_sum))
             .take(section.view.limit());
-        self.print_table_with_trends(
-            &title,
-            section,
-            popular_groups,
-            log_lines.len(),
-        );
+        self.print_table_with_trends(&title, section, popular_groups, log_lines.len());
         if self.changes && section.changes && section.view.limit() < log_lines.len() {
             let limit = match self.detail_level {
                 0 => 5,
@@ -252,24 +231,14 @@ impl Printer {
                 .sorted_unstable_by_key(|g| Reverse(&g.trend))
                 .take(limit);
             let title = format!("More popular {}", section.groups_name);
-            self.print_table_with_trends(
-                &title,
-                section,
-                more_popular_groups,
-                log_lines.len(),
-            );
+            self.print_table_with_trends(&title, section, more_popular_groups, log_lines.len());
             let less_popular_groups = groups
                 .iter()
                 .filter(|g| g.lines.len() > 9)
                 .sorted_unstable_by_key(|g| &g.trend)
                 .take(limit);
             let title = format!("Less popular {}", section.groups_name);
-            self.print_table_with_trends(
-                &title,
-                section,
-                less_popular_groups,
-                log_lines.len(),
-            );
+            self.print_table_with_trends(&title, section, less_popular_groups, log_lines.len());
         }
     }
 
@@ -322,4 +291,3 @@ fn to_percent(count: usize, total: usize) -> String {
     let percent = 100f32 * (count as f32) / (total as f32);
     format!("{:.1}%", percent)
 }
-

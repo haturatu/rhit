@@ -1,7 +1,4 @@
-use {
-    super::*,
-    crate::*,
-};
+use {super::*, crate::*};
 
 pub fn print_methods(
     log_lines: &[LogLine],
@@ -22,4 +19,3 @@ pub fn print_methods(
         trend_computer,
     );
 }
-

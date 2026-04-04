@@ -1,7 +1,4 @@
-use {
-    super::*,
-    crate::*,
-};
+use {super::*, crate::*};
 
 pub fn print_paths(
     log_lines: &[LogLine],

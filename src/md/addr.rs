@@ -1,7 +1,4 @@
-use {
-    super::*,
-    crate::*,
-};
+use {super::*, crate::*};
 
 pub fn print_remote_addresses(
     log_lines: &[LogLine],
@@ -27,4 +24,3 @@ pub fn print_remote_addresses(
         trend_computer,
     );
 }
-

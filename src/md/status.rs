@@ -1,8 +1,4 @@
-use {
-    super::*,
-    crate::*,
-    termimad::minimad::OwningTemplateExpander,
-};
+use {super::*, crate::*, termimad::minimad::OwningTemplateExpander};
 
 static MD_SHORT: &str = r#"
 ## HTTP status codes:
@@ -42,10 +38,7 @@ fn to_percent(count: usize, total: usize) -> String {
     format!("{:.1}%", percent)
 }
 
-fn print_status_summary(
-    log_lines: &[LogLine],
-    printer: &Printer,
-){
+fn print_status_summary(log_lines: &[LogLine], printer: &Printer) {
     let mut expander = OwningTemplateExpander::new();
     let (mut s2, mut s3, mut s4, mut s5) = (0, 0, 0, 0);
     for ll in log_lines {
@@ -63,4 +56,3 @@ fn print_status_summary(
         .set("percent_5xx", to_percent(s5, log_lines.len()));
     printer.print(expander, MD_SHORT);
 }
-

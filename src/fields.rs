@@ -1,7 +1,4 @@
-use {
-    std::str::FromStr,
-    thiserror::Error,
-};
+use {std::str::FromStr, thiserror::Error};
 
 /// one of the tables that can be displayed
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -12,15 +9,11 @@ pub enum Field {
     Status,
     Ip,
     Referers,
+    UserAgents,
     Paths,
 }
 
-pub static DEFAULT_FIELDS: &[Field] = &[
-    Field::Dates,
-    Field::Status,
-    Field::Referers,
-    Field::Paths,
-];
+pub static DEFAULT_FIELDS: &[Field] = &[Field::Dates, Field::Status, Field::Referers, Field::Paths];
 
 pub static ALL_FIELDS: &[Field] = &[
     Field::Dates,
@@ -29,6 +22,7 @@ pub static ALL_FIELDS: &[Field] = &[
     Field::Status,
     Field::Ip,
     Field::Referers,
+    Field::UserAgents,
     Field::Paths,
 ];
 
@@ -37,7 +31,7 @@ pub struct Fields(pub Vec<Field>);
 
 impl Default for Fields {
     fn default() -> Self {
-        Self (DEFAULT_FIELDS.to_vec())
+        Self(DEFAULT_FIELDS.to_vec())
     }
 }
 
@@ -52,7 +46,7 @@ impl Fields {
         self.0.contains(&tbl)
     }
     pub fn remove(&mut self, removed: Field) {
-        self.0.retain(|&f| f!=removed);
+        self.0.retain(|&f| f != removed);
     }
     // add a field, preventing duplicates
     // (may be used when the field is present to reorder)
@@ -112,8 +106,9 @@ impl FromStr for Fields {
                         'd' => Field::Dates,
                         't' => Field::Times,
                         's' => Field::Status,
-                        'a'|'i' => Field::Ip,
+                        'a' | 'i' => Field::Ip,
                         'r' => Field::Referers,
+                        'u' => Field::UserAgents,
                         'p' => Field::Paths,
                         'm' => Field::Methods,
                         _ => {
@@ -136,21 +131,12 @@ impl FromStr for Fields {
 
 #[cfg(test)]
 mod fields_parsing_tests {
-    use {
-        super::*,
-        super::Field::*,
-    };
+    use {super::Field::*, super::*};
 
     #[test]
     fn parse_fields_explicit() {
-        assert_eq!(
-            Fields::from_str("paths").unwrap(),
-            Fields(vec![Paths]),
-        );
-        assert_eq!(
-            Fields::from_str("p").unwrap(),
-            Fields(vec![Paths]),
-        );
+        assert_eq!(Fields::from_str("paths").unwrap(), Fields(vec![Paths]),);
+        assert_eq!(Fields::from_str("p").unwrap(), Fields(vec![Paths]),);
         assert_eq!(
             Fields::from_str("ip,date,ref").unwrap(),
             Fields(vec![Ip, Dates, Referers]),
@@ -171,26 +157,28 @@ mod fields_parsing_tests {
             Fields::from_str("method,status,ip,date,ref").unwrap(),
             Fields(vec![Methods, Status, Ip, Dates, Referers]),
         );
+        assert_eq!(
+            Fields::from_str("ua,path").unwrap(),
+            Fields(vec![UserAgents, Paths]),
+        );
     }
 
     #[test]
     fn parse_fields_no_duplicate() {
-        assert_eq!(
-            Fields::from_str("paths,p").unwrap(),
-            Fields(vec![Paths]),
-        );
+        assert_eq!(Fields::from_str("paths,p").unwrap(), Fields(vec![Paths]),);
         assert_eq!(
             Fields::from_str("referer,method,status,ip,date,ref").unwrap(),
             Fields(vec![Methods, Status, Ip, Dates, Referers]),
+        );
+        assert_eq!(
+            Fields::from_str("useragent,ua,u").unwrap(),
+            Fields(vec![UserAgents]),
         );
     }
 
     #[test]
     fn parse_fields_all() {
-        assert_eq!(
-            Fields::from_str("a").unwrap(),
-            Fields(ALL_FIELDS.to_vec()),
-        );
+        assert_eq!(Fields::from_str("a").unwrap(), Fields(ALL_FIELDS.to_vec()),);
         assert_eq!(
             Fields::from_str("all").unwrap(),
             Fields(ALL_FIELDS.to_vec()),
@@ -220,6 +208,10 @@ mod fields_parsing_tests {
             Fields(vec![Dates, Status, Referers, Paths, Ip]),
         );
         assert_eq!(
+            Fields::from_str("+u").unwrap(),
+            Fields(vec![Dates, Status, Referers, Paths, UserAgents]),
+        );
+        assert_eq!(
             Fields::from_str("-date-p").unwrap(),
             Fields(vec![Status, Referers]),
         );
@@ -233,24 +225,24 @@ mod fields_parsing_tests {
     fn parse_fields_algebric_no_default() {
         assert_eq!(
             Fields::from_str("all+ref+i").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Paths, Referers, Ip]),
+            Fields(vec![
+                Dates, Times, Methods, Status, UserAgents, Paths, Referers, Ip
+            ]),
         );
         assert_eq!(
             Fields::from_str("all-ref-i").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Paths]),
+            Fields(vec![Dates, Times, Methods, Status, UserAgents, Paths]),
         );
-        assert_eq!(
-            Fields::from_str("s-m").unwrap(),
-            Fields(vec![Status]),
-        );
+        assert_eq!(Fields::from_str("s-m").unwrap(), Fields(vec![Status]),);
         assert_eq!(
             Fields::from_str("all-i,").unwrap(),
-            Fields(vec![Dates, Times, Methods, Status, Referers, Paths]),
+            Fields(vec![
+                Dates, Times, Methods, Status, Referers, UserAgents, Paths
+            ]),
         );
         assert_eq!(
             Fields::from_str("all-date-p").unwrap(),
-            Fields(vec![Times, Methods, Status, Ip, Referers]),
+            Fields(vec![Times, Methods, Status, Ip, Referers, UserAgents]),
         );
     }
-
 }

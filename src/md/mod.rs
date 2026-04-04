@@ -1,27 +1,19 @@
 mod addr;
-mod paths;
-mod referers;
-pub mod summary;
-mod status;
 mod methods;
+mod paths;
 mod printer;
+mod referers;
 mod section;
 mod skin;
+mod status;
+pub mod summary;
+mod user_agents;
 
-pub use {
-    printer::*,
-    section::*,
-};
+pub use {printer::*, section::*};
 
-use {
-    crate::*,
-};
+use crate::*;
 
-pub fn print_analysis(
-    base: &LogBase,
-    printer: &Printer,
-    trend_computer: Option<&TrendComputer>,
-) {
+pub fn print_analysis(base: &LogBase, printer: &Printer, trend_computer: Option<&TrendComputer>) {
     if base.is_empty() {
         return;
     }
@@ -32,17 +24,11 @@ pub fn print_analysis(
         match field {
             Field::Dates => {
                 let histogram = DateHistogram::from(base);
-                time!(
-                    "histogram printing",
-                    histogram.print(printer),
-                );
+                time!("histogram printing", histogram.print(printer),);
             }
             Field::Times => {
                 let histogram = TimeHistogram::from(base);
-                time!(
-                    "histogram printing",
-                    histogram.print(printer),
-                );
+                time!("histogram printing", histogram.print(printer),);
             }
             Field::Methods => {
                 time!(
@@ -66,6 +52,12 @@ pub fn print_analysis(
                 time!(
                     "print_referers",
                     referers::print_referers(lines, printer, trend_computer),
+                );
+            }
+            Field::UserAgents => {
+                time!(
+                    "print_user_agents",
+                    user_agents::print_user_agents(lines, printer, trend_computer),
                 );
             }
             Field::Paths => {

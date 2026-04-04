@@ -1,4 +1,3 @@
-
 #[derive(Debug, Clone, Copy)]
 pub enum View {
     Full, // we show all elements (status, methods)

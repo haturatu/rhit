@@ -1,9 +1,5 @@
 use {
-    crate::{
-        Key,
-        Fields,
-        Output,
-    },
+    crate::{Fields, Key, Output},
     clap::{Parser, ValueEnum},
     std::path::PathBuf,
     termimad::crossterm::tty::IsTty,
@@ -11,9 +7,15 @@ use {
 
 /// Program launch argument
 #[derive(Debug, Default, Parser)]
-#[command(author, about, name = "rhit", disable_version_flag = true, version, disable_help_flag = true)]
+#[command(
+    author,
+    about,
+    name = "rhit",
+    disable_version_flag = true,
+    version,
+    disable_help_flag = true
+)]
 pub struct Args {
-
     /// Print help information
     #[arg(long)]
     pub help: bool,
@@ -23,11 +25,11 @@ pub struct Args {
     pub version: bool,
 
     /// Whether to have styles and colors
-    #[arg(long, default_value="auto", value_name = "color")]
+    #[arg(long, default_value = "auto", value_name = "color")]
     pub color: TriBool,
 
     /// Key used in sorting and histogram, either `hits` or `bytes`
-    #[arg(short, long, default_value="hits")]
+    #[arg(short, long, default_value = "hits")]
     pub key: Key,
 
     /// Detail level, from `0` to `6`, impacts the lengths of tables
@@ -37,7 +39,7 @@ pub struct Args {
     /// Comma separated list of hit fields to display.
     /// Use `-f a` to get all fields.
     /// Use `-f +i` to add ip.
-    /// Available fields: `date,time,method,status,ip,ref,path`.
+    /// Available fields: `date,time,method,status,ip,ref,ua,path`.
     #[arg(short, long, default_value = "date,status,ref,path")]
     pub fields: Fields,
 
@@ -88,7 +90,7 @@ pub struct Args {
 
     /// Output: by default pretty summary tables but you can also
     /// output log lines as `csv`, `json`, or `raw` (as they appear in the log files)
-    #[arg(short, long, default_value="tables")]
+    #[arg(short, long, default_value = "tables")]
     pub output: Output,
 
     /// Don't print anything during load: no progress bar or file list
@@ -100,8 +102,7 @@ pub struct Args {
     pub files: Vec<PathBuf>,
 }
 
-#[derive(ValueEnum)]
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(ValueEnum, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum TriBool {
     #[default]
     Auto,
@@ -111,7 +112,7 @@ pub enum TriBool {
 impl TriBool {
     pub fn unwrap_or_else<F>(self, f: F) -> bool
     where
-        F: FnOnce() -> bool
+        F: FnOnce() -> bool,
     {
         match self {
             Self::Auto => f(),

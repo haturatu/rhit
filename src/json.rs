@@ -1,9 +1,4 @@
-use {
-    crate::*,
-    std::{
-        path::PathBuf,
-    },
-};
+use {crate::*, std::path::PathBuf};
 
 /// A printer writing lines as a JSON array
 #[derive(Default)]
@@ -12,19 +7,17 @@ struct JsonPrinter {
 }
 
 impl LineConsumer for JsonPrinter {
-    fn eat_line(
-        &mut self,
-        line: LogLine,
-        _raw_line: &str,
-        filtered_out: bool,
-    ) {
-        if filtered_out { return; }
+    fn eat_line(&mut self, line: LogLine, _raw_line: &str, filtered_out: bool) {
+        if filtered_out {
+            return;
+        }
         if self.written > 0 {
             println!(",");
         } else {
             println!("[");
         }
-        print!(r#"  {{
+        print!(
+            r#"  {{
     "date": "{}",
     "time": "{}",
     "remote_addr": "{}",
@@ -32,7 +25,8 @@ impl LineConsumer for JsonPrinter {
     "path": "{}",
     "status": "{}",
     "bytes_sent": {},
-    "referer": "{}"
+    "referer": "{}",
+    "user_agent": "{}"
   }}"#,
             line.date(),
             line.time(),
@@ -42,12 +36,11 @@ impl LineConsumer for JsonPrinter {
             line.status,
             line.bytes_sent,
             line.referer,
+            line.user_agent,
         );
         self.written += 1;
     }
-    fn end_eating(
-        &mut self,
-    ) {
+    fn end_eating(&mut self) {
         if self.written == 0 {
             print!("[");
         }
@@ -55,13 +48,9 @@ impl LineConsumer for JsonPrinter {
     }
 }
 
-pub fn print_json_lines(
-    path: &[PathBuf],
-    args: &args::Args,
-) -> Result<(), RhitError> {
+pub fn print_json_lines(path: &[PathBuf], args: &args::Args) -> Result<(), RhitError> {
     let mut printer = JsonPrinter::default();
     let mut file_reader = FileReader::new(path, args, &mut printer)?;
     time!("reading files", file_reader.read_all_files())?;
     Ok(())
 }
-
