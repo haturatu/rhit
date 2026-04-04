@@ -1,9 +1,5 @@
 use {
-    crate::{
-        Key,
-        Fields,
-        Output,
-    },
+    crate::{Fields, Key, Output},
     clap::{Parser, ValueEnum},
     std::path::PathBuf,
     termimad::crossterm::tty::IsTty,
@@ -11,37 +7,42 @@ use {
 
 /// Program launch argument
 #[derive(Debug, Default, Parser)]
-#[command(author, about, name = "rhit", disable_version_flag = true, version, disable_help_flag = true)]
+#[command(
+    author,
+    about,
+    name = "rhit",
+    disable_version_flag = true,
+    version,
+    disable_help_flag = true
+)]
 pub struct Args {
-
     /// Print help information
-    #[arg(long)]
+    #[arg(short = 'h', long)]
     pub help: bool,
 
     /// Print the version
-    #[arg(long)]
+    #[arg(short = 'V', long)]
     pub version: bool,
 
     /// Whether to have styles and colors
-    #[arg(long, default_value="auto", value_name = "color")]
+    #[arg(long, default_value = "auto", value_name = "color")]
     pub color: TriBool,
 
     /// Key used in sorting and histogram, either `hits` or `bytes`
-    #[arg(short, long, default_value="hits")]
+    #[arg(short, long, default_value = "hits")]
     pub key: Key,
 
     /// Detail level, from `0` to `6`, impacts the lengths of tables
     #[arg(short, long, default_value = "1")]
     pub length: usize,
 
-    /// Comma separated list of hit fields to display.
-    /// Use `-f a` to get all fields.
-    /// Use `-f +i` to add ip.
-    /// Available fields: `date,time,method,status,ip,ref,path`.
+    /// Comma separated list of displayed fields.
+    /// Use `-f a` for all fields, `-f +i` to add IP, or `-f +u` to add user agents.
+    /// Available fields: `date,time,method,status,ip,ref,ua,path`.
     #[arg(short, long, default_value = "date,status,ref,path")]
     pub fields: Fields,
 
-    /// Add tables with more popular and less popular entries (ip, referers and paths)
+    /// Add trend tables with more popular and less popular entries
     #[arg(short, long)]
     pub changes: bool,
 
@@ -50,7 +51,7 @@ pub struct Args {
     #[arg(short, long)]
     pub date: Option<String>,
 
-    /// Ip address to filter by. May be negated with a `!`
+    /// IP address filter. Accepts exact values, negation, or string patterns
     #[arg(short, long)]
     pub ip: Option<String>,
 
@@ -59,12 +60,12 @@ pub struct Args {
     #[arg(short, long)]
     pub method: Option<String>,
 
-    /// Pattern for path filtering
-    /// (eg: `-p broot` or `-p '^/\d+'` or `-p 'miaou | blog'`)
+    /// Path filter
+    /// (eg: `-p blog`, `-p '^/\d+'`, or `-p 'miaou | blog'`)
     #[arg(short, long)]
     pub path: Option<String>,
 
-    /// Referrer filter
+    /// Referer filter, with the same syntax as `--path`
     #[arg(short, long)]
     pub referer: Option<String>,
 
@@ -78,7 +79,7 @@ pub struct Args {
     #[arg(short, long)]
     pub time: Option<String>,
 
-    /// Show all paths, including resources
+    /// Show all paths, including resources such as images, CSS, and scripts
     #[arg(short, long)]
     pub all: bool,
 
@@ -86,9 +87,8 @@ pub struct Args {
     #[arg(long)]
     pub no_name_check: bool,
 
-    /// Output: by default pretty summary tables but you can also
-    /// output log lines as `csv`, `json`, or `raw` (as they appear in the log files)
-    #[arg(short, long, default_value="tables")]
+    /// Output mode: pretty tables by default, or matching log lines as `csv`, `json`, or `raw`
+    #[arg(short, long, default_value = "tables")]
     pub output: Output,
 
     /// Don't print anything during load: no progress bar or file list
@@ -100,8 +100,7 @@ pub struct Args {
     pub files: Vec<PathBuf>,
 }
 
-#[derive(ValueEnum)]
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(ValueEnum, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum TriBool {
     #[default]
     Auto,
@@ -111,7 +110,7 @@ pub enum TriBool {
 impl TriBool {
     pub fn unwrap_or_else<F>(self, f: F) -> bool
     where
-        F: FnOnce() -> bool
+        F: FnOnce() -> bool,
     {
         match self {
             Self::Auto => f(),
